@@ -1,4 +1,4 @@
-process.on('unhandledRejection',e=>console.log('Error:',e.message));
+.on('unhandledRejection',e=>console.log('Error:',e.message));
 process.on('uncaughtException',e=>console.log('Error:',e.message));
 const {default:makeWASocket,useMultiFileAuthState,DisconnectReason,fetchLatestBaileysVersion}=require('@whiskeysockets/baileys');
 const express=require('express');
@@ -44,5 +44,4 @@ const n=(req.query.number||'').replace(/\D/g,'');
 if(connected)return res.send('Tayari imeunganishwa');
 try{await new Promise(r=>setTimeout(r,3000));res.send('Pairing code: '+await sock.requestPairingCode(n));}catch(e){res.send('Error: '+e.message);}
 });
-app.listen(process.env.PORT||8080,()=>console.log('Server imewaka'));
-start();
+app.listen(process.env.PORT||8080
