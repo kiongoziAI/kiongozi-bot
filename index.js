@@ -9,11 +9,10 @@ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gem
 const d=await r.json();if(!r.ok){console.log(d);return'ee subiri kidogo niko bize';}
 return d.candidates?.[0]?.content?.parts?.[0]?.text?.trim()||'ee sema';
 }catch(e){return'ee subiri kidogo niko bize';}
-}
-async function start(){
+}async function start(){
 const{state,saveCreds}=await useMultiFileAuthState('auth_info');
 let version;try{version=(await fetchLatestBaileysVersion()).version;}catch{}
-sock=makeWASocket({version,auth:state,browser:['Chrome','Windows','10.0']});
+sock=makeWASocket({version,auth:state,browser:['Ubuntu','Chrome','20.0.04']});
 sock.ev.on('creds.update',saveCreds);
 sock.ev.on('connection.update',({connection,lastDisconnect})=>{
 if(connection==='open'){connected=true;console.log('Imeunganishwa');}
@@ -33,8 +32,10 @@ await sock.sendMessage(jid,{text:await askAI(text,m.pushName)},{quoted:m});
 app.get('/pair',async(req,res)=>{
 const n=(req.query.number||'').replace(/\D/g,'');
 if(connected)return res.send('Tayari imeunganishwa');
-try{res.send('Pairing code: '+await sock.requestPairingCode(n));}
-catch(e){res.send('Error: '+e.message);}
+try{
+await new Promise(r=>setTimeout(r,3000));
+res.send('Pairing code: '+await sock.requestPairingCode(n));
+}catch(e){res.send('Error: '+e.message);}
 });
 app.listen(process.env.PORT||8080,()=>console.log('Server imewaka'));
 start();
