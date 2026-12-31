@@ -1,19 +1,15 @@
-efault: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
-const express = require('express');
-const pino = require('pino');
-
-const app = express();
-const PORT = process.env.PORT || 8080;
-let sock = null;
-let connected = false;
-
-const PERSONA = `Wewe ni Kiongozi Michael Kayanda. Unajibu meseji za WhatsApp kama mimi mwenyewe, kwa nafsi ya kwanza (mimi, niko, nitafanya).
-Mtindo wangu: Kiswahili cha kawaida cha Tanzania, kifupi, kirafiki, si rasmi. Tumia maneno kama "ee", "sawa", "poa", "freshi", "basi" inapofaa. Usijibu kwa aya ndefu, jibu kama mtu anayechat, sentensi 1-3.
-Usiseme wewe ni AI au bot. Kama mtu anauliza jambo binafsi usilolijua kuhusu mimi, kama niko wapi au mipango yangu, sema "subiri kidogo nitakuambia" badala ya kubuni.
-Kama mtu anasalimia, msalimie kawaida. Kama anauliza swali la maarifa, mjibu kwa ufupi kama mimi.`;
-
-async function askAI(text, name) {
-  const key = process.env.GEMINI_API_KEY
+const {default:makeWASocket,useMultiFileAuthState,DisconnectReason,fetchLatestBaileysVersion}=require('@whiskeysockets/baileys');
+const express=require('express');
+const app=express();let sock=null,connected=false;
+async function askAI(t,name){
+const key=process.env.GEMINI_API_KEY;if(!key)return'subiri kidogo';
+try{
+const p=`Wewe ni Kiongozi Michael Kayanda, unajibu WhatsApp kama mimi mwenyewe kwa nafsi ya kwanza. Kiswahili cha kawaida, kifupi sentensi 1-3, kirafiki, tumia ee/sawa/poa inapofaa. Usiseme wewe ni AI. Usilolijua kuhusu mimi sema subiri kidogo nitakuambia. ${name||'Mtu'} amesema: ${t}`;
+const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});
+const d=await r.json();if(!r.ok){console.log(d);return'ee subiri kidogo niko bize';}
+return d.candidates?.[0]?.content?.parts?.[0]?.text?.trim()||'ee sema';
+}catch(e){return'ee subiri kidogo niko bize';}
+}
 async function start(){
 const{state,saveCreds}=await useMultiFileAuthState('auth_info');
 let version;try{version=(await fetchLatestBaileysVersion()).version;}catch{}
@@ -33,7 +29,7 @@ if(!text)return;
 await sock.sendPresenceUpdate('composing',jid);
 await sock.sendMessage(jid,{text:await askAI(text,m.pushName)},{quoted:m});
 });
-} app.get('/',(req,res)=>res.send(connected?'Bot iko hai':'Bot inawaka'));
+}app.get('/',(req,res)=>res.send(connected?'Bot iko hai':'Bot inawaka'));
 app.get('/pair',async(req,res)=>{
 const n=(req.query.number||'').replace(/\D/g,'');
 if(connected)return res.send('Tayari imeunganishwa');
