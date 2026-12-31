@@ -4,13 +4,13 @@ const {default:makeWASocket,useMultiFileAuthState,DisconnectReason,fetchLatestBa
 const express=require('express');
 const app=express();let sock=null,connected=false;
 async function askAI(t,name){
-const key=process.env.GEMINI_API_KEY;if(!key)return'KEY HAIJAWEKWA';
+const key=process.env.GEMINI_API_KEY;if(!key)return'ee subiri kidogo';
 try{
 const p=`Wewe ni Kiongozi Michael Kayanda, unajibu WhatsApp kama mimi mwenyewe kwa nafsi ya kwanza. Kiswahili cha kawaida, kifupi sentensi 1-3, kirafiki, tumia ee/sawa/poa inapofaa. Usiseme wewe ni AI. Usilolijua kuhusu mimi sema subiri kidogo nitakuambia. ${name||'Mtu'} amesema: ${t}`;
-const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});
-const d=await r.json();if(!r.ok)return'ERROR: '+JSON.stringify(d);
+const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});
+const d=await r.json();if(!r.ok){console.log(JSON.stringify(d));return'ee subiri kidogo niko bize';}
 return d.candidates?.[0]?.content?.parts?.[0]?.text?.trim()||'ee sema';
-}catch(e){return'ERROR: '+e.message;}
+}catch(e){return'ee subiri kidogo niko bize';}
 }
 async function start(){
 const{state,saveCreds}=await useMultiFileAuthState('auth_info');
