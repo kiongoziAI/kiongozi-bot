@@ -1,4 +1,4 @@
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
+ { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 const express = require('express');
 const pino = require('pino');
 
@@ -14,4 +14,4 @@ Kama mtu anasalimia, msalimie kawaida. Kama anauliza swali la maarifa, mjibu kwa
 
 async function askAI(text, name) {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return 'sub
+  if (!key) return
